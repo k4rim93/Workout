@@ -369,7 +369,7 @@ function syncHomeBtn(){
 }
 homeButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(document.body.classList.contains('home-mode'))return;home();});
 
-const BUILD='v55';
+const BUILD='v56';
 const BUILD_KEY='kikz-build';
 function paintBuildTag(){const el=document.getElementById('buildTag');if(el){el.textContent=BUILD;el.setAttribute('title','Build '+BUILD);}}
 paintBuildTag();
@@ -450,6 +450,20 @@ if('serviceWorker'in navigator){
 let LANG=(()=>{try{return localStorage.getItem('kikz-lang')==='ar'?'ar':'en'}catch(e){return 'en'}})();
 const AR_UI=(window.KIKZ_LANG&&window.KIKZ_LANG.ui&&window.KIKZ_LANG.ui.ar)||{};
 const AR_TERMS=(window.KIKZ_LANG&&window.KIKZ_LANG.terms)||{};
+/* v56: composed-string dictionary (kept in app.js so a single file carries the fix) */
+Object.assign(KIKZ_LANG.ui, {
+  "ACTIVE": "الحالي", "NEW": "جديد", "DONE": "مكتمل", "COMPLETE": "مكتمل",
+  "MONTH 01": "الشهر الأول", "MONTH 02": "الشهر التاني",
+  "PADEL / HARD SESSION TODAY?": "بادل / جلسة شدة النهارده؟",
+  "If yes, skip Intervals and use Recovery or nothing.": "لو أيوه، سيب الإنترفالز واستخدم الريكفري أو مفيش.",
+  "YES": "أيوه", "NO": "لأ", "START": "ابدأ", "OPEN PROGRAM": "افتح البرنامج",
+  "All days": "كل الأيام", "NEXT UP": "الجاي", "UP NEXT": "الجاي", "TODAY": "النهارده",
+  "RECOVERY": "ريكفري", "Recovery": "ريكفري", "Intervals": "إنترفالز",
+  "MONTH 01 — PADEL PERFORMANCE": "الشهر الأول — بادل بيرفورمانس",
+  "MONTH 02 — PADEL PERFORMANCE": "الشهر التاني — بادل بيرفورمانس",
+  "MONTH 01 - PADEL PERFORMANCE": "الشهر الأول — بادل بيرفورمانس",
+  "MONTH 02 - PADEL PERFORMANCE": "الشهر التاني — بادل بيرفورمانس"
+});
 function arTerm(s){
   if(!s)return s;
   if(AR_UI[s])return AR_UI[s];
@@ -460,9 +474,22 @@ function arTerm(s){
   out=out.replace(/\bVIDEOS\b/,AR_UI['VIDEOS']||'VIDEOS').replace(/\bcomplete\b/,AR_UI['complete']||'complete');
   out=out.replace(/\bDAY\b/,AR_UI['DAY']||'DAY');
   const rest=out.match(/^REST\s+(.+)$/);
-  if(rest){const dur=AR_TERMS[rest[1]]||rest[1];return (AR_UI['REST']||'REST')+' '+dur;}
+  if(rest){const r1=rest[1];const dur=AR_TERMS[r1]||(r1.match(/^(\d+)\s*s$/)||[])[1]&&((r1.match(/^(\d+)\s*s$/)||[])[1].replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d])+' ث')||r1;return (AR_UI['REST']||'REST')+' '+dur;}
   const min=out.match(/^(\d+)\s*MIN$/);
   if(min){return min[1]+' '+(AR_UI['MIN']||'MIN');}
+  const arNum=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);
+  const mDays=out.match(/^(\d+)\s*DAYS\s*\/\s*WEEK$/);
+  if(mDays){return arNum(mDays[1])+' أيام / أسبوع';}
+  const mTd=out.match(/^(\d+)\s*TRAINING DAYS\s*[•·]\s*(.+)$/);
+  if(mTd){const st=AR_UI[mTd[2]]||AR_TERMS[mTd[2]]||mTd[2];return arNum(mTd[1])+' أيام تمرين • '+st;}
+  const mMonth=out.match(/^MONTH\s*(\d+)\s*[—–-]\s*(.+)$/);
+  if(mMonth){const t=AR_TERMS[mMonth[2]]||AR_UI[mMonth[2]]||mMonth[2];return 'الشهر '+arNum(mMonth[1])+' — '+t;}
+  const mArrow=out.match(/^(.*?)\s*([→←›‹])$/);
+  if(mArrow){const inner=AR_UI[mArrow[1]]||AR_TERMS[mArrow[1]];if(inner){return inner+' '+mArrow[2];}}
+  const mLead=out.match(/^([→←›‹])\s*(.+)$/);
+  if(mLead){const inner=AR_UI[mLead[2]]||AR_TERMS[mLead[2]];if(inner){return mLead[1]+' '+inner;}}
+  const mSecs=out.match(/^(\d+)\s*s$/);
+  if(mSecs){return arNum(mSecs[1])+' ث';}
   return out;
 }
 function localizeTextNode(n){
