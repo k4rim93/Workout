@@ -159,7 +159,7 @@ function renderDay(id){
   const p=dayProgress(d),completed=dayCompleted(d),pct=Math.round((p.done/p.total)*100),poster=activeProgram().id==='program-01'?posterLinks(d.id):'';
   screen.innerHTML=`<button class="back" id="back">‹ All days</button>
   <section class="hero">
-    ${d.image?`<div class="hero-media poster-wrap"><img src="${d.image}" alt="Day ${d.id} ${d.name}">${poster}</div>`:`${m2Poster(d)}`}
+    ${d.image?`${LANG==='ar'?`<div class="m1ar-head" style="--day:${color(d)}"><span class="m2day">DAY ${d.id}</span><h1 class="m2title">${d.name}</h1><div class="m2focus">${d.focus}</div></div>`:''}<div class="hero-media poster-wrap"><img src="${d.image}" alt="Day ${d.id} ${d.name}">${poster}</div>`:`${m2Poster(d)}`}
     <div class="hero-body">
       ${d.image?`<div class="kicker">DAY ${d.id}</div><h1>${d.name}</h1><p class="focus">${d.focus}</p>`:``}
       <div class="day-detail-progress"><div class="day-progress-row"><span>${completed?'✓ DAY COMPLETE':`${p.done}/${p.total} complete`}</span><span>${pct}%</span></div><div class="day-progress"><span style="width:${pct}%;background:${color(d)}"></span></div></div>
@@ -446,3 +446,75 @@ if('serviceWorker'in navigator){
     location.reload();
   });
 }
+
+/* ---------- language layer ---------- */
+let LANG=(()=>{try{return localStorage.getItem('kikz-lang')==='ar'?'ar':'en'}catch(e){return 'en'}})();
+const AR_UI=(window.KIKZ_LANG&&window.KIKZ_LANG.ui&&window.KIKZ_LANG.ui.ar)||{};
+const AR_TERMS=(window.KIKZ_LANG&&window.KIKZ_LANG.terms)||{};
+function arTerm(s){
+  if(!s)return s;
+  if(AR_UI[s])return AR_UI[s];
+  if(AR_TERMS[s])return AR_TERMS[s];
+  let out=s;
+  out=out.replace(/\bRIR\b/,AR_UI['RIR']||'RIR').replace(/\bREST\b/,AR_UI['REST']||'REST');
+  out=out.replace(/\bMIN\b/,AR_UI['MIN']||'MIN').replace(/\bEXERCISES\b/,AR_UI['EXERCISES']||'EXERCISES');
+  out=out.replace(/\bVIDEOS\b/,AR_UI['VIDEOS']||'VIDEOS').replace(/\bcomplete\b/,AR_UI['complete']||'complete');
+  out=out.replace(/\bDAY\b/,AR_UI['DAY']||'DAY');
+  const rest=out.match(/^REST\s+(.+)$/);
+  if(rest){const dur=AR_TERMS[rest[1]]||rest[1];return (AR_UI['REST']||'REST')+' '+dur;}
+  const min=out.match(/^(\d+)\s*MIN$/);
+  if(min){return min[1]+' '+(AR_UI['MIN']||'MIN');}
+  return out;
+}
+function localizeTextNode(n){
+  if(LANG!=='ar')return;
+  const raw=n.nodeValue,key=raw.trim(); if(!key)return;
+  const hit=arTerm(key);
+  if(hit&&hit!==key)n.nodeValue=raw.replace(key,hit);
+}
+function localizeAttrs(el){
+  if(LANG!=='ar'||!el.getAttribute)return;
+  ['aria-label','title','placeholder','alt'].forEach(a=>{
+    const v=el.getAttribute(a); if(!v)return;
+    const hit=arTerm(v); if(hit&&hit!==v)el.setAttribute(a,hit);
+  });
+}
+function localizeTree(root){
+  if(LANG!=='ar'||!root)return;
+  if(root.nodeType===3){localizeTextNode(root);return;}
+  if(root.nodeType!==1)return;
+  localizeAttrs(root);
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);
+  let n; while((n=w.nextNode())){ if(n.nodeType===3)localizeTextNode(n); else localizeAttrs(n); }
+}
+function applyLang(){
+  document.documentElement.lang=LANG==='ar'?'ar':'en';
+  document.documentElement.dir=LANG==='ar'?'rtl':'ltr';
+  const b=document.getElementById('langBtn');
+  if(b){b.textContent=LANG==='ar'?'EN':'\u0639';b.setAttribute('aria-label',LANG==='ar'?'Switch to English':'\u0627\u0644\u062a\u0628\u062f\u064a\u0644 \u0644\u0644\u0639\u0631\u0628\u064a\u0629');}
+  try{localStorage.setItem('kikz-lang',LANG);}catch(e){}
+}
+function rerenderCurrent(){
+  try{
+    if(currentView==='diet')renderDiet();
+    else if(currentView==='day')renderDay(state.day);
+    else if(currentView==='program')renderProgram(state.activeWorkoutProgram);
+    else if(currentView==='cardio')renderCardio();
+    else if(currentView==='cardio-program')renderCardioProgram(state.activeCardioProgram);
+    else if(currentView==='home')home();
+    else renderWorkoutHome();
+  }catch(e){home();}
+  localizeTree(screen);
+}
+document.getElementById('langBtn')?.addEventListener('click',()=>{
+  LANG=LANG==='ar'?'en':'ar';
+  applyLang();
+  rerenderCurrent();
+  localizeTree(screen);
+});
+new MutationObserver(muts=>{
+  if(LANG!=='ar')return;
+  muts.forEach(m=>m.addedNodes.forEach(n=>localizeTree(n)));
+}).observe(screen,{childList:true,subtree:true});
+applyLang();
+localizeTree(screen);
