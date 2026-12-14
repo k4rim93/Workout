@@ -369,7 +369,7 @@ function syncHomeBtn(){
 }
 homeButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(document.body.classList.contains('home-mode'))return;home();});
 
-const BUILD='v56';
+const BUILD='v57';
 const BUILD_KEY='kikz-build';
 function paintBuildTag(){const el=document.getElementById('buildTag');if(el){el.textContent=BUILD;el.setAttribute('title','Build '+BUILD);}}
 paintBuildTag();
@@ -451,7 +451,7 @@ let LANG=(()=>{try{return localStorage.getItem('kikz-lang')==='ar'?'ar':'en'}cat
 const AR_UI=(window.KIKZ_LANG&&window.KIKZ_LANG.ui&&window.KIKZ_LANG.ui.ar)||{};
 const AR_TERMS=(window.KIKZ_LANG&&window.KIKZ_LANG.terms)||{};
 /* v56: composed-string dictionary (kept in app.js so a single file carries the fix) */
-Object.assign(KIKZ_LANG.ui, {
+Object.assign(KIKZ_LANG.ui.ar, {
   "ACTIVE": "الحالي", "NEW": "جديد", "DONE": "مكتمل", "COMPLETE": "مكتمل",
   "MONTH 01": "الشهر الأول", "MONTH 02": "الشهر التاني",
   "PADEL / HARD SESSION TODAY?": "بادل / جلسة شدة النهارده؟",
@@ -484,6 +484,9 @@ function arTerm(s){
   if(mTd){const st=AR_UI[mTd[2]]||AR_TERMS[mTd[2]]||mTd[2];return arNum(mTd[1])+' أيام تمرين • '+st;}
   const mMonth=out.match(/^MONTH\s*(\d+)\s*[—–-]\s*(.+)$/);
   if(mMonth){const t=AR_TERMS[mMonth[2]]||AR_UI[mMonth[2]]||mMonth[2];return 'الشهر '+arNum(mMonth[1])+' — '+t;}
+  const mDay=out.match(/^(يوم)\s*(\d+)\s*[—–-]\s*(.+)$/);
+  if(mDay){const t=AR_UI[mDay[3]]||AR_TERMS[mDay[3]]||mDay[3];return mDay[1]+' '+arNum(mDay[2])+' — '+t;}
+  if(out.indexOf(' — ')>0){const parts=out.split(' — ');const tr=parts.map(p=>AR_UI[p]||AR_TERMS[p]||p);if(tr.join(' — ')!==out)return tr.join(' — ');}
   const mArrow=out.match(/^(.*?)\s*([→←›‹])$/);
   if(mArrow){const inner=AR_UI[mArrow[1]]||AR_TERMS[mArrow[1]];if(inner){return inner+' '+mArrow[2];}}
   const mLead=out.match(/^([→←›‹])\s*(.+)$/);
