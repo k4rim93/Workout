@@ -370,7 +370,7 @@ function syncHomeBtn(){
 }
 homeButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(document.body.classList.contains('home-mode'))return;home();});
 
-const BUILD='v52';
+const BUILD='v54';
 const BUILD_KEY='kikz-build';
 function paintBuildTag(){const el=document.getElementById('buildTag');if(el){el.textContent=BUILD;el.setAttribute('title','Build '+BUILD);}}
 paintBuildTag();
