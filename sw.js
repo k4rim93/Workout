@@ -1,9 +1,9 @@
 /* Kikz Training offline-first service worker. */
-const CACHE='kikz-training-v54';
+const CACHE='kikz-training-v55';
 const CORE_ASSETS=[
-  './','./index.html','./styles.css?v=54','./app.js?v=54','./data.js?v=54','./i18n.js?v=54','./m2art1.js?v=54','./m2art2.js?v=54',
-  './manifest.webmanifest?v=54','./day1.png','./day2.png','./day3.png','./day4.png',
-  './kikz-home-clean.jpg?v=54','./icons/icon-192.png?v=54','./icons/icon-512.png?v=54'
+  './','./index.html','./styles.css?v=55','./app.js?v=55','./data.js?v=55','./i18n.js?v=55','./m2art1.js?v=55','./m2art2.js?v=55',
+  './manifest.webmanifest?v=55','./day1.png','./day2.png','./day3.png','./day4.png',
+  './kikz-home-clean.jpg?v=55','./icons/icon-192.png?v=55','./icons/icon-512.png?v=55'
 ];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(CORE_ASSETS);await self.skipWaiting();})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith('kikz-training-')&&key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim();})()));
