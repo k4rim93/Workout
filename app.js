@@ -360,8 +360,7 @@ function setNav(active){
 }
 const homeButton=document.getElementById('homeBtn');
 homeButton.type='button';
-const homeBtnStyle=(()=>{const v=new URLSearchParams(location.search).get('home');return ['1','2','3'].includes(v)?v:'1'})();
-homeButton.classList.add('home-btn--'+homeBtnStyle);
+homeButton.classList.add('home-btn--2');
 function syncHomeBtn(){
   const atHome=document.body.classList.contains('home-mode');
   homeButton.classList.toggle('is-home',atHome);
@@ -370,7 +369,7 @@ function syncHomeBtn(){
 }
 homeButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(document.body.classList.contains('home-mode'))return;home();});
 
-const BUILD='v54';
+const BUILD='v55';
 const BUILD_KEY='kikz-build';
 function paintBuildTag(){const el=document.getElementById('buildTag');if(el){el.textContent=BUILD;el.setAttribute('title','Build '+BUILD);}}
 paintBuildTag();
