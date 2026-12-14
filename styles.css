@@ -356,3 +356,16 @@ body.home-mode{overflow:hidden}
 .diet{direction:ltr;text-align:left}
 .diet-sec{margin:22px 2px 10px}
 .diet-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 5px 18px rgba(0,0,0,.04)}
+
+.icon-btn.lang-btn{font-size:13px;font-weight:900;letter-spacing:.02em;display:grid;place-items:center;color:#111}
+html[dir="rtl"] body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Tahoma,sans-serif}
+html[dir="rtl"] .m2head{border-left:0;border-right:5px solid var(--day);padding:2px 12px 12px 0}
+html[dir="rtl"] .m2band-meta{margin-left:0;margin-right:auto}
+html[dir="rtl"] .m2play{right:auto;left:6px}
+html[dir="rtl"] .m2num{left:auto;right:6px}
+html[dir="rtl"] .diet-swap{flex-direction:row-reverse}
+html[dir="rtl"] .item,html[dir="rtl"] .day-card,html[dir="rtl"] .cardio-home,html[dir="rtl"] .m2card,html[dir="rtl"] .diet-opt,html[dir="rtl"] .diet-target{text-align:right}
+html[dir="rtl"] .chev{transform:scaleX(-1)}
+html[dir="rtl"] .m2chip,html[dir="rtl"] .m2dose,html[dir="rtl"] .build-tag{direction:ltr;unicode-bidi:isolate}
+.m1ar-head{margin:6px 2px 10px;padding-left:12px;border-left:5px solid var(--day)}
+html[dir="rtl"] .m1ar-head{padding-left:0;padding-right:12px;border-left:0;border-right:5px solid var(--day)}
