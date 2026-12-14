@@ -42,6 +42,10 @@ function home(view='workout'){
           <span class="choice-copy"><strong>CARDIO</strong></span>
           <span class="choice-arrow">›</span>
         </button>
+        <button class="home-choice diet-choice home-reveal" id="homeDiet" aria-label="Open Diet">
+          <span class="choice-copy"><strong>Diet</strong></span>
+          <span class="choice-arrow">›</span>
+        </button>
       </div>
     </div>
   </section>`;
@@ -72,6 +76,7 @@ function home(view='workout'){
   };
   document.getElementById('homeWorkout').onclick=()=>enter(()=>renderWorkoutHome());
   document.getElementById('homeCardio').onclick=()=>enter(()=>renderCardio());
+  document.getElementById('homeDiet').onclick=()=>enter(()=>renderDiet());
 }
 function renderWorkoutHome(){
   currentView='workout'; document.body.classList.remove('home-mode');
@@ -94,8 +99,9 @@ function renderWorkoutHome(){
         <div class="program-list-copy"><div class="program-list-label">${p.label}</div><strong>${p.name}</strong><small>${p.days.length} TRAINING DAYS • ${p.status.toUpperCase()}</small></div>
         <span class="program-list-arrow">›</span>
       </button>`).join('')}</div>
-    <div class="library-note">New programs can be added here later without changing this layout.</div>
+    <button class="reset-link" id="resetProgressLink">Reset all progress</button>
   </section>`;
+  document.getElementById('resetProgressLink').onclick=resetProgress;
   document.getElementById('openCurrentProgram').onclick=()=>renderProgram(current.id);
   document.getElementById('nextSessionBtn').onclick=()=>{const n=nextSession(current);state.day=n.id;save();renderDay(n.id)};
   document.querySelectorAll('[data-program]').forEach(b=>b.onclick=()=>renderProgram(b.dataset.program));
@@ -116,13 +122,36 @@ function renderProgram(programId){
   mount.querySelector('[data-open]')?.addEventListener('click',()=>{state.day=Number(mount.querySelector('[data-open]').dataset.open);save();haptic(12);renderDay(state.day)});
   bindInteractionFeedback();
 }function warmupItem(item,d,i){const[name,meta]=item,key=`${d.id}-w-${i}`;return`<div class="item ${isDone(key)?'done':''}" data-toggle="${key}"><button class="check" aria-label="Mark complete" style="${isDone(key)?`background:${color(d)}`:''}">${isDone(key)?'✓':''}</button><div class="item-main"><div class="item-name">${name}</div><div class="item-meta"><span>${meta}</span></div></div></div>`}
-function workoutItem(item,d,i){const[name,sets,rir,rest,url]=item,key=`${d.id}-x-${i}`;return`<div class="item ${isDone(key)?'done':''}" data-toggle="${key}"><button class="check" aria-label="Mark complete" style="${isDone(key)?`background:${color(d)}`:''}">${isDone(key)?'✓':''}</button><div class="item-main"><div class="item-name">${name}</div><div class="item-meta">${sets?`<span>${sets}</span>`:''}${rir?`<span>${rir}</span>`:''}${rest?`<span>Rest ${rest}</span>`:''}</div></div><a class="play" style="background:${color(d)}" href="${url}" target="_blank" rel="noopener" aria-label="Open video">▶</a></div>`}
+function workoutItem(item,d,i){const[name,sets,rir,rest,url]=item,key=`${d.id}-x-${i}`;const secs=restSeconds(rest);return`<div class="item ${isDone(key)?'done':''}" data-toggle="${key}"><button class="check" aria-label="Mark complete" style="${isDone(key)?`background:${color(d)}`:''}">${isDone(key)?'✓':''}</button><div class="item-main"><div class="item-name">${name}</div><div class="item-meta">${sets?`<span>${sets}</span>`:''}${rir?`<span>${rir}</span>`:''}${rest?(secs?`<button class="rest-chip" data-rest="${secs}" aria-label="Start ${rest} rest timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9.5V13l2.4 1.6M9 3h6"/></svg>${rest}</button>`:`<span>Rest ${rest}</span>`):''}</div></div><a class="play" style="background:${color(d)}" href="${url}" target="_blank" rel="noopener" aria-label="Open video">▶</a></div>`}
 function mobilityItem(item,d,i){const[name,meta,url]=item,key=`${d.id}-m-${i}`;return`<div class="item ${isDone(key)?'done':''}" data-toggle="${key}"><button class="check" aria-label="Mark complete" style="${isDone(key)?`background:${color(d)}`:''}">${isDone(key)?'✓':''}</button><div class="item-main"><div class="item-name">${name}</div><div class="item-meta"><span>${meta}</span></div></div><a class="play" style="background:${color(d)}" href="${url}" target="_blank" rel="noopener" aria-label="Open video">▶</a></div>`}
-function bindToggles(){document.querySelectorAll('[data-toggle]').forEach(el=>el.addEventListener('click',e=>{if(e.target.closest('a')||e.target.closest('button')){if(e.target.closest('button')){toggle(el.dataset.toggle)}return}toggle(el.dataset.toggle)}))}
+function bindToggles(){document.querySelectorAll('[data-toggle]').forEach(el=>el.addEventListener('click',e=>{const chip=e.target.closest('.rest-chip');if(chip){startRest(Number(chip.dataset.rest));return}if(e.target.closest('a')||e.target.closest('button')){if(e.target.closest('button')){toggle(el.dataset.toggle)}return}toggle(el.dataset.toggle)}))}
 function posterLinks(dayId){
   const raw={"1":[["https://www.youtube.com/watch?v=8iPEnn-ltC8",441,642,43,29],["https://www.youtube.com/watch?v=bsx8PIGIuaI",930,642,42,30],["https://www.youtube.com/watch?v=_RlRDWO2jfg",441,877,43,29],["https://www.youtube.com/watch?v=aoHXhJ2x2BQ",930,877,42,29],["https://www.youtube.com/watch?v=SgyUoY0IZ7A&t=477s",441,1095,43,29],["https://www.youtube.com/watch?v=qfc70k40318",930,1095,42,29],["https://www.youtube.com/results?search_query=zone+2+cycling+beginner+technique",933,1198,42,29]],"2":[["https://www.youtube.com/watch?v=4cxt_Tldugw",42,484,29,28],["https://www.youtube.com/watch?v=SE-2Y-3a1pY",375,484,30,28],["https://www.youtube.com/watch?v=bwhl_9jN_3o",690,484,31,28],["https://www.youtube.com/watch?v=ELOCsoDSmrg&t=1s",43,703,32,29],["https://www.youtube.com/watch?v=YyvSfVjQeL0",375,703,31,26],["https://www.youtube.com/watch?v=-qsRtp_PbVM",690,703,31,26],["https://www.youtube.com/results?search_query=lateral+shuffle+change+of+direction+technique",43,983,32,29],["https://www.youtube.com/results?search_query=lateral+bound+stick+landing+technique",375,983,30,29],["https://www.youtube.com/results?search_query=crossover+step+agility+technique",690,983,31,29],["https://www.youtube.com/watch?v=vIDzsqJiAIo",46,1153,31,26],["https://www.youtube.com/results?search_query=adductor+stretch+technique",377,1153,31,26],["https://www.youtube.com/watch?v=yZCfQ6YbAvA",690,1153,31,26]],"3":[["https://www.youtube.com/watch?v=fGm-ef-4PVk&t=215s",37,696,39,28],["https://www.youtube.com/watch?v=oSEYo6f3eWU",372,696,39,28],["https://www.youtube.com/watch?v=Hdc7Mw6BIEE",692,696,41,28],["https://www.youtube.com/watch?v=KJwiu8ttuZ0",37,945,40,28],["https://www.youtube.com/watch?v=SL-2xNfEBog",372,945,39,28],["https://www.youtube.com/watch?v=3FAvFJ0Vtag",692,945,41,29],["https://www.youtube.com/watch?v=OpRMRhr0Ycc&t=193s",37,1179,43,28],["https://www.youtube.com/results?search_query=bike+intervals+20+seconds+hard+70+seconds+easy",527,1177,43,30],["https://www.youtube.com/results?search_query=shoulder+stretch+technique",37,1466,43,32],["https://www.youtube.com/results?search_query=open+book+thoracic+rotation+mobility",386,1466,43,32],["https://www.youtube.com/results?search_query=kneeling+lat+stretch+technique",700,1466,42,30]],"4":[["https://www.youtube.com/results?search_query=box+jump+technique",457,619,40,39],["https://www.youtube.com/results?search_query=lateral+bound+stick+landing+technique",938,619,40,39],["https://www.youtube.com/watch?v=v-mQm_droHg",236,912,37,36],["https://www.youtube.com/watch?v=xDmFkJxPzeM",469,912,36,36],["https://www.youtube.com/watch?v=9RNKFnd8Hbk",699,912,36,36],["https://www.youtube.com/watch?v=UFI-CG4NMU8",943,912,36,36],["https://www.youtube.com/watch?v=1Tq3QdYUuHs&t=2s",950,1164,36,37],["https://www.youtube.com/watch?v=FEewFamWj4E",257,1168,36,37],["https://www.youtube.com/watch?v=PK3Xz3VemYw",526,1169,37,36],["https://www.youtube.com/watch?v=vIDzsqJiAIo",306,1441,37,37],["https://www.youtube.com/results?search_query=adductor+stretch+technique",625,1441,37,37],["https://www.youtube.com/watch?v=yZCfQ6YbAvA",951,1441,38,37]]};
-  return (raw[String(dayId)]||[]).map(([url,x,y,w,h])=>`<a class="poster-link" href="${url}" target="_blank" rel="noopener" aria-label="Open exercise video" style="left:${x/10.24}%;top:${y/15.36}%;width:${w/10.24}%;height:${h/15.36}%;"></a>`).join('');
+  const MIN=116;
+  return (raw[String(dayId)]||[]).map(([url,x,y,w,h])=>{
+    const cx=x+w/2,cy=y+h/2;
+    const nw=Math.max(w,MIN),nh=Math.max(h,MIN);
+    const nx=Math.min(Math.max(0,cx-nw/2),1024-nw),ny=Math.min(Math.max(0,cy-nh/2),1536-nh);
+    return `<a class="poster-link" href="${url}" target="_blank" rel="noopener" aria-label="Open exercise video" style="left:${nx/10.24}%;top:${ny/15.36}%;width:${nw/10.24}%;height:${nh/15.36}%;"></a>`;
+  }).join('');
 }
+function m2Poster(d){
+  const sheet=(window.KIKZ_ART&&window.KIKZ_ART[d.id])||'';
+  let idx=0;
+  const tile=(i)=>{const c=i%4,r=Math.floor(i/4);return `<span class="m2art" style="background-image:url('${sheet}');background-position:${(c*100/3).toFixed(2)}% ${(r*100/3).toFixed(2)}%;"></span>`;};
+  const warmup=d.warmup.map(x=>{const t=tile(idx++);return `<div class="m2card">${t}<div class="m2card-body"><div class="m2card-name">${x[0]}</div><div class="m2dose">${x[1]||''}</div></div></div>`;}).join('');
+  const workout=d.workout.map((x,i)=>{const t=tile(idx++);const vid=x[4]?`<a class="m2play" href="${x[4]}" target="_blank" rel="noopener" aria-label="Video: ${x[0]}">▶</a>`:'';return `<div class="m2card">${t}<b class="m2num">${i+1}</b><div class="m2card-body"><div class="m2card-name">${x[0]}</div><div class="m2chips"><span class="m2chip">${x[1]||''}</span>${x[2]?`<span class="m2chip m2rir">${x[2]}</span>`:''}${x[3]?`<span class="m2chip m2rest">REST ${x[3]}</span>`:''}</div></div>${vid}</div>`;}).join('');
+  const mobility=d.mobility.map(x=>{const t=tile(idx++);return `<div class="m2card">${t}<div class="m2card-body"><div class="m2card-name">${x[0]}</div><div class="m2dose">${x[1]||''}</div></div></div>`;}).join('');
+  const band=(n,label,meta)=>`<div class="m2band" style="--day:${color(d)}"><i>${n}</i><span class="m2band-label">${label}</span><span class="m2band-meta">${meta}</span></div>`;
+  const mins=Math.round(d.workout.length*7+12);
+  return `<div class="m2poster" style="--day:${color(d)}">
+    <div class="m2head" style="--day:${color(d)}"><div class="m2head-top"><span class="m2day">DAY ${d.id}</span><span class="m2tag">MONTH 02</span></div><h1 class="m2title">${d.name}</h1><div class="m2focus">${d.focus}</div></div>
+    ${band(1,'WARM-UP','5–8 MIN')}<div class="m2grid">${warmup}</div>
+    ${band(2,'WORKOUT',mins+' MIN')}<div class="m2grid">${workout}</div>
+    ${band(3,'MOBILITY','5–7 MIN')}<div class="m2grid m2grid-3">${mobility}</div>
+  </div>`;
+}
+
 function renderDay(id){
   currentView='day';
   document.body.classList.remove('home-mode');
@@ -130,9 +159,9 @@ function renderDay(id){
   const p=dayProgress(d),completed=dayCompleted(d),pct=Math.round((p.done/p.total)*100),poster=activeProgram().id==='program-01'?posterLinks(d.id):'';
   screen.innerHTML=`<button class="back" id="back">‹ All days</button>
   <section class="hero">
-    <div class="hero-media poster-wrap"><img src="${d.image}" alt="Day ${d.id} ${d.name}">${poster}</div>
+    ${d.image?`<div class="hero-media poster-wrap"><img src="${d.image}" alt="Day ${d.id} ${d.name}">${poster}</div>`:`${m2Poster(d)}`}
     <div class="hero-body">
-      <div class="kicker">DAY ${d.id}</div><h1>${d.name}</h1><p class="focus">${d.focus}</p>
+      ${d.image?`<div class="kicker">DAY ${d.id}</div><h1>${d.name}</h1><p class="focus">${d.focus}</p>`:``}
       <div class="day-detail-progress"><div class="day-progress-row"><span>${completed?'✓ DAY COMPLETE':`${p.done}/${p.total} complete`}</span><span>${pct}%</span></div><div class="day-progress"><span style="width:${pct}%;background:${color(d)}"></span></div></div>
       <button class="primary" id="start" style="background:${color(d)}">${completed?'VIEW WORKOUT':'START / CONTINUE'}</button>
     </div>
@@ -179,7 +208,106 @@ function renderCardioProgram(programId){
   document.getElementById('backCardioPrograms').onclick=renderCardio;
   document.querySelectorAll('[data-mode]').forEach(x=>x.onclick=()=>{state.mode=x.dataset.mode;save();renderCardioProgram(p.id)});
   document.querySelectorAll('[data-cardio]').forEach(x=>x.onclick=()=>{const k=scopedKey(p.id,'c-'+x.dataset.cardio);state.done[k]=!state.done[k];save();haptic(12);renderCardioProgram(p.id)}); bindInteractionFeedback();
-}function setupEdgeSwipe(){
+}
+/* REST TIMER ------------------------------------------------------------- */
+function restSeconds(text){
+  if(!text)return 0;
+  const m=String(text).toLowerCase().match(/(\d+)(?:\s*[–-]\s*\d+)?\s*(min|sec)/);
+  if(!m)return 0;
+  return m[2]==='min'?Number(m[1])*60:Number(m[1]);
+}
+let restCtx=null,restTick=null,restHide=null;
+function restAudio(){
+  try{
+    if(!restCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;restCtx=new AC()}
+    if(restCtx.state==='suspended')restCtx.resume();
+    return restCtx;
+  }catch(e){return null}
+}
+function restBeep(count){
+  const ctx=restAudio();if(!ctx)return;
+  try{
+    for(let i=0;i<count;i++){
+      const t=ctx.currentTime+i*0.34;
+      const osc=ctx.createOscillator(),gain=ctx.createGain();
+      osc.type='sine';osc.frequency.value=i%2?880:1046;
+      gain.gain.setValueAtTime(0.0001,t);
+      gain.gain.exponentialRampToValueAtTime(0.28,t+0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001,t+0.26);
+      osc.connect(gain).connect(ctx.destination);osc.start(t);osc.stop(t+0.3);
+    }
+  }catch(e){}
+}
+function fmtRest(s){const m=Math.floor(s/60),r=Math.floor(s%60);return m+':'+String(r).padStart(2,'0')}
+function restBarEl(){
+  let bar=document.getElementById('restBar');
+  if(bar)return bar;
+  bar=document.createElement('div');
+  bar.id='restBar';bar.className='rest-bar';bar.setAttribute('role','status');bar.setAttribute('aria-live','polite');
+  bar.innerHTML='<div class="rest-bar-copy"><span class="rest-bar-kicker">REST</span><strong class="rest-bar-time">0:00</strong></div><div class="rest-bar-track"><span></span></div><button class="rest-bar-stop" type="button">STOP</button>';
+  document.body.appendChild(bar);
+  bar.querySelector('.rest-bar-stop').addEventListener('click',stopRest);
+  bar.addEventListener('click',e=>{if(e.target.closest('.rest-bar-stop'))return;stopRest()});
+  return bar;
+}
+function stopRest(){
+  clearInterval(restTick);clearTimeout(restHide);restTick=null;
+  const bar=document.getElementById('restBar');
+  if(bar){bar.classList.remove('show','done');bar.classList.remove('show');}
+}
+function startRest(seconds){
+  if(!seconds)return;
+  const bar=restBarEl();
+  clearInterval(restTick);clearTimeout(restHide);
+  bar.classList.remove('done');
+  bar.classList.add('show');
+  let left=Math.round(seconds),total=Math.round(seconds);
+  const timeEl=bar.querySelector('.rest-bar-time'),track=bar.querySelector('.rest-bar-track span');
+  const paint=()=>{timeEl.textContent=fmtRest(Math.max(0,left));track.style.width=(100*Math.max(0,left)/total)+'%'};
+  paint();haptic(10);
+  if(restCtx===null){const ctx=restAudio();if(ctx&&ctx.state==='suspended')ctx.resume();}
+  clearInterval(restTick);
+  restTick=setInterval(()=>{
+    left-=1;paint();
+    if(left<=0){
+      clearInterval(restTick);restTick=null;
+      bar.classList.add('done');
+      bar.querySelector('.rest-bar-kicker').textContent='REST DONE';
+      timeEl.textContent='0:00';track.style.width='0%';
+      haptic([20,60,20,60,20]);restBeep(3);
+      restHide=setTimeout(()=>{bar.classList.remove('show','done');bar.querySelector('.rest-bar-kicker').textContent='REST';},6000);
+    }
+  },1000);
+}
+
+
+function renderDiet(){
+  currentView='diet'; document.body.classList.remove('home-mode');
+  const D=window.KIKZ_DIET;
+  let secNo=0;
+  const sec=(n,label)=>`<div class="section-title diet-sec"><i style="background:#2f7d4f">${++secNo}</i>${label}</div>`;
+  screen.innerHTML=`<section class="diet">
+    <div class="kicker diet-kicker">NUTRITION SYSTEM</div>
+    <h1 class="home-title diet-title">Diet</h1>
+    <p class="home-sub diet-sub">${D.sub}</p>
+    <div class="diet-hero"><div class="diet-goal"><strong>FAT LOSS</strong><span>${D.rate}</span></div></div>
+    ${D.stats&&D.stats.length?sec(1,'YOUR INBODY NUMBERS')+`<div class="diet-card"><div class="diet-stats">${D.stats.map(x=>`<div class="diet-stat"><span>${x.k}</span><strong>${x.v}</strong></div>`).join('')}</div></div>`:''}
+    ${sec(2,'DAILY TARGET')}
+    <div class="diet-card"><div class="diet-targets">${D.targets.map(t=>`<div class="diet-target"><div><strong>${t.k}</strong><span>${t.v}</span></div><small>${t.note}</small></div>`).join('')}</div></div>
+    ${sec(3,'A FULL DAY OF EGYPTIAN FOOD')}
+    <div class="diet-card"><div class="diet-meals">${D.meals.map(m=>`<div class="diet-meal"><div class="diet-meal-head"><strong>${m.name}</strong><span>${m.time}</span></div><div class="diet-opts">${m.options.map((o,oi)=>`<div class="diet-opt"><div class="diet-opt-head"><b class="diet-opt-num">${oi+1}</b><strong>${o.t}</strong><span>${o.kcal}</span></div><ul>${o.items.map(i=>`<li>${i}</li>`).join('')}</ul>${o.recipe?`<details class="diet-recipe"><summary>Recipe</summary><div class="diet-recipe-body"><div class="diet-recipe-label">Ingredients</div><ul>${o.recipe.ing.map(x=>`<li>${x}</li>`).join('')}</ul><div class="diet-recipe-label">Method</div><ol>${o.recipe.steps.map(x=>`<li>${x}</li>`).join('')}</ol></div></details>`:''}</div>`).join('')}</div></div>`).join('')}</div>
+      <div class="diet-total">3 options per meal, same calories. Pick one.</div></div>
+    ${sec(4,'EASY SWAPS')}
+    <div class="diet-card"><div class="diet-swaps">${D.swaps.map(x=>`<div class="diet-swap"><span>${x.from}</span><b>→</b><strong>${x.to}</strong></div>`).join('')}</div></div>
+    ${sec(5,'FIXED RULES')}
+    <div class="diet-card"><ul class="diet-rules">${D.rules.map(r=>`<li>${r}</li>`).join('')}</ul></div>
+    <div class="diet-note">${D.notes.map(n=>`<p>${n}</p>`).join('')}</div>
+  </section>`;
+  syncHomeBtn();
+  bindInteractionFeedback();
+}
+
+function setupEdgeSwipe(){
   let startX=0,startY=0,tracking=false,claimed=false;
   const reset=()=>{
     screen.style.transition='transform 220ms cubic-bezier(.22,.8,.25,1)';
@@ -232,12 +360,56 @@ function setNav(active){
 }
 const homeButton=document.getElementById('homeBtn');
 homeButton.type='button';
-homeButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();home();});
+const homeBtnStyle=(()=>{const v=new URLSearchParams(location.search).get('home');return ['1','2','3'].includes(v)?v:'1'})();
+homeButton.classList.add('home-btn--'+homeBtnStyle);
+function syncHomeBtn(){
+  const atHome=document.body.classList.contains('home-mode');
+  homeButton.classList.toggle('is-home',atHome);
+  homeButton.setAttribute('aria-label',atHome?'You are on the home screen':'Go to home screen');
+  homeButton.disabled=atHome;
+}
+homeButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(document.body.classList.contains('home-mode'))return;home();});
 
+const BUILD='v52';
+const BUILD_KEY='kikz-build';
+function paintBuildTag(){const el=document.getElementById('buildTag');if(el){el.textContent=BUILD;el.setAttribute('title','Build '+BUILD);}}
+paintBuildTag();
+function buildToast(msg){
+  let t=document.getElementById('buildToast');
+  if(!t){t=document.createElement('div');t.id='buildToast';t.className='build-toast';document.body.appendChild(t);}
+  t.textContent=msg;requestAnimationFrame(()=>t.classList.add('show'));
+  clearTimeout(buildToast._t);
+  buildToast._t=setTimeout(()=>{t.classList.remove('show');},3400);
+}
+function announceBuild(){
+  try{
+    const prev=localStorage.getItem(BUILD_KEY);localStorage.setItem(BUILD_KEY,BUILD);
+    if(prev&&prev!==BUILD)buildToast('Updated to '+BUILD);
+    else if(!prev)buildToast('Version '+BUILD);
+  }catch(e){}
+}
 async function updateAndReload(){
-  const button=document.getElementById('reloadBtn');if(button){button.disabled=true;button.setAttribute('aria-busy','true');}
-  try{if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg){await reg.update();if(reg.waiting){reg.waiting.postMessage({type:'SKIP_WAITING'});return;}}}}catch(e){}
-  window.location.reload();
+  const button=document.getElementById('reloadBtn');
+  if(button){button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='…';}
+  buildToast('Checking for the latest version...');
+  let cleared=false;
+  try{
+    if('serviceWorker' in navigator){
+      const regs=await navigator.serviceWorker.getRegistrations();
+      for(const reg of regs){try{await reg.update();}catch(e){} try{await reg.unregister();cleared=true;}catch(e){}}
+    }
+  }catch(e){}
+  try{
+    if(window.caches){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));if(keys.length)cleared=true;}
+  }catch(e){}
+  try{
+    const bust=['./index.html','./app.js?v=52','./styles.css?v=52','./data.js?v=52','./manifest.webmanifest?v=52','./m2art1.js','./m2art2.js'];
+    await Promise.all(bust.map(u=>fetch(u,{cache:'reload'}).catch(()=>null)));
+  }catch(e){}
+  const url=new URL(location.href);
+  url.searchParams.set('build',BUILD.replace('v',''));
+  url.searchParams.set('t',Date.now().toString(36));
+  location.replace(url.toString());
 }
 document.getElementById('reloadBtn').onclick=updateAndReload;
 function resetProgress(){
@@ -246,8 +418,31 @@ function resetProgress(){
   }
 }
 setupEdgeSwipe();
+const __origHome=home;
+home=function(v){__origHome(v);syncHomeBtn()};
+const __origRenderWorkoutHome=renderWorkoutHome;
+renderWorkoutHome=function(){__origRenderWorkoutHome();syncHomeBtn()};
+const __origRenderProgram=renderProgram;
+renderProgram=function(id){__origRenderProgram(id);syncHomeBtn()};
+const __origRenderDay=renderDay;
+renderDay=function(id){__origRenderDay(id);syncHomeBtn()};
+const __origRenderCardio=renderCardio;
+renderCardio=function(){__origRenderCardio();syncHomeBtn()};
+const __origRenderCardioProgram=renderCardioProgram;
+renderCardioProgram=function(id){__origRenderCardioProgram(id);syncHomeBtn()};
 home();
+announceBuild();
 if('serviceWorker'in navigator){
-  navigator.serviceWorker.register('sw.js').then(reg=>reg.update()).catch(()=>{});
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{window.location.reload();},{once:true});
+  const checkSW=()=>navigator.serviceWorker.register('sw.js').then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  checkSW();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkSW();});
+  window.addEventListener('online',checkSW);
+  let swReloading=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(swReloading)return;
+    try{if(sessionStorage.getItem('kikz-sw-reload')==='1'){sessionStorage.removeItem('kikz-sw-reload');return;}}catch(e){}
+    swReloading=true;
+    try{sessionStorage.setItem('kikz-sw-reload','1');}catch(e){}
+    location.reload();
+  });
 }
